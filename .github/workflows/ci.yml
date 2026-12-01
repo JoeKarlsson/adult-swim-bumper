@@ -20,7 +20,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install package
-        run: pip install -e .
+        run: pip install -e . pytest
 
       - name: Check imports
         run: python -c "from adult_swim_bumper.cli import main; print('imports ok')"
@@ -30,3 +30,6 @@ jobs:
 
       - name: Check help
         run: bumper --help
+
+      - name: Tests
+        run: python -m pytest -q

@@ -20,6 +20,18 @@ from adult_swim_bumper.cli import (
     load_bumpers,
 )
 
+EXAMPLE = os.path.join(BASE_DIR, "bumpers.example.yaml")
+
+
+def example_bumpers():
+    with open(EXAMPLE) as f:
+        return yaml.safe_load(f)
+
+
+# Media paths only resolve against your own bumpers.yaml and media, which the repo doesn't ship.
+needs_own_bumpers = pytest.mark.skipif(not os.path.exists(os.path.join(BASE_DIR, "bumpers.yaml")),
+                                       reason="no bumpers.yaml here (run `bumper init`)")
+
 
 # ── unit tests ────────────────────────────────────────────────────────────────
 
@@ -92,14 +104,14 @@ def test_make_card_image_correct_dimensions():
 
 # ── bumpers.yaml integrity ────────────────────────────────────────────────────
 
-def test_bumpers_yaml_parses():
-    bumpers = load_bumpers()
+def test_example_bumpers_parse():
+    bumpers = example_bumpers()
     assert isinstance(bumpers, list)
     assert len(bumpers) > 0
 
 
 def test_all_bumpers_have_required_fields():
-    bumpers = load_bumpers()
+    bumpers = example_bumpers()
     for b in bumpers:
         assert "name" in b, f"missing name: {b}"
         assert "music" in b, f"missing music: {b['name']}"
@@ -118,11 +130,12 @@ def test_sandwich_detection():
 
 
 def test_all_bumper_names_unique():
-    bumpers = load_bumpers()
+    bumpers = example_bumpers()
     names = [b["name"] for b in bumpers]
     assert len(names) == len(set(names)), "duplicate bumper names detected"
 
 
+@needs_own_bumpers
 def test_all_music_paths_exist():
     bumpers = load_bumpers()
     for b in bumpers:
@@ -130,6 +143,7 @@ def test_all_music_paths_exist():
         assert os.path.exists(path), f"{b['name']}: music not found: {b['music']}"
 
 
+@needs_own_bumpers
 def test_all_video_paths_exist_when_set():
     bumpers = load_bumpers()
     for b in bumpers:
