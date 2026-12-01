@@ -33,3 +33,6 @@ jobs:
 
       - name: Tests
         run: python -m pytest -q
+
+      - name: No excuse comments
+        run: .github/check-excuse-comments.sh
