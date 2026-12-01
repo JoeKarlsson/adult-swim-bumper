@@ -129,6 +129,7 @@ def get_font(size=FONT_SIZE):
             return ImageFont.truetype(path, size, index=idx)
         except (IOError, OSError):
             continue
+    print(f"{YELLOW}warning:{RESET} no system font found — cards use Pillow's default font; set font_path in bumper.yaml")
     return ImageFont.load_default()
 
 
@@ -609,6 +610,7 @@ def cmd_add(args):
             chosen = videos[int(choice) - 1]
             video = str(chosen.relative_to(BASE))
         except (ValueError, IndexError):
+            print(f"  {YELLOW}no video {choice}{RESET} — using black")
             video = None
     else:
         video = None
@@ -625,6 +627,7 @@ def cmd_add(args):
         chosen = tracks[int(choice) - 1]
         music = str(chosen.relative_to(BASE))
     except (ValueError, IndexError):
+        print(f"  {YELLOW}no track {choice}{RESET} — using {tracks[0].stem}")
         music = str(tracks[0].relative_to(BASE))
 
     print(f"\n{BOLD}preview:{RESET}")
